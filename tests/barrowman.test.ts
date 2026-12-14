@@ -3,17 +3,14 @@ import { barrowman, margin } from '../src/physics/barrowman.ts';
 import { cg } from '../src/physics/cg.ts';
 import { burnoutTime } from '../src/physics/motor.ts';
 import { need } from '../src/physics/types.ts';
-import { fixture, r1, r1Motor } from './inputs.ts';
+import { fixture, r1, r1Motor, toyRocket } from './inputs.ts';
 
 // Toy geometry picked so the maths table gives clean numbers by hand. Not a real rocket.
 //   d = 0.06, R = 0.03, S = 0.03, N = 4, C_r = 0.05, C_t = 0.025, X_r = 0.0525, X_b = 0.3, cone L_n = 0.1
 //   L_f = sqrt(0.03^2 + (0.0525 + 0.0125 - 0.025)^2) = sqrt(0.03^2 + 0.04^2) = 0.05
 //   CN_f = (1 + 0.03/0.06) * 4*4*(0.5)^2 / (1 + sqrt(1 + (0.1/0.075)^2)) = 1.5 * 4 / (1 + 5/3) = 2.25
 //   x_f = 0.3 + (0.0525/3)*(0.1/0.075) + (0.075 - 0.00125/0.075)/6 = 0.3 + 7/300 + 7/720
-const toy = structuredClone(r1);
-toy.nose = { shape: 'cone', length: 0.1 };
-toy.body.diameter = 0.06;
-toy.fins = { count: 4, root_chord: 0.05, tip_chord: 0.025, span: 0.03, sweep: 0.0525, root_le_from_nose: 0.3 };
+const toy = toyRocket();
 
 describe('Barrowman rows (toy geometry)', () => {
   it('CP-NOSE', () => {
