@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { burnoutTime, impulse, parseEng, thrust } from '../src/physics/motor.ts';
-import { TOY_ENG } from './inputs.ts';
+import { fixture, r1Motor, TOY_ENG } from './inputs.ts';
+
+describe('T5 checkpoint: R1 motor against fixtures/r1_hand.json', () => {
+  it('impulse() matches total_impulse within 0.5%', () => {
+    const expected = fixture('total_impulse');
+    expect(Math.abs(impulse(r1Motor()) - expected) / expected).toBeLessThan(0.005);
+  });
+});
 
 describe('parseEng', () => {
   const m = parseEng(TOY_ENG);
