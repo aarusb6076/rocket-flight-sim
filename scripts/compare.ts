@@ -1,5 +1,6 @@
 // npm run compare: one table for R1, R2, R3 (SI units), to check against OpenRocket by hand.
-import { DESIGNS, predict, type Prediction } from './load.ts';
+import type { Prediction } from '../src/predict.ts';
+import { DESIGNS, predictFile } from './load.ts';
 
 const ROWS: [string, (p: Prediction) => string][] = [
   ['Centre of gravity, lift-off (m)', (p) => p.x_cg_liftoff.toFixed(4)],
@@ -12,7 +13,7 @@ const ROWS: [string, (p: Prediction) => string][] = [
   ['Landing speed (m/s)', (p) => p.landingSpeed.toFixed(2)],
 ];
 
-const results = DESIGNS.map(predict);
+const results = DESIGNS.map(predictFile);
 const cell = (s: string) => s.padStart(10);
 console.log(''.padEnd(34) + results.map((r) => cell(r.name)).join(''));
 for (const [label, value] of ROWS) {
