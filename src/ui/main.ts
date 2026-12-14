@@ -4,7 +4,7 @@ import type { Design } from '../physics/types.ts';
 import { barrowman } from '../physics/barrowman.ts';
 import { cg } from '../physics/cg.ts';
 import { parseEng } from '../physics/motor.ts';
-import { predict, type Outcome, type Prediction } from '../predict.ts';
+import type { Outcome, Prediction, Published } from '../predict.ts';
 import { clearRocket, showRocket } from './viewer.ts';
 
 // The page layer is the only place that converts metres to millimetres.
@@ -25,7 +25,20 @@ function motorOf(d: Design) {
   return parseEng(text);
 }
 
-const outcomes: Outcome[] = designs.map(([, d]) => predict(d, () => motorOf(d)));
+// The table and graphs show only the published predictions (npm run predict), never a live run.
+const published = import.meta.glob<Published>('/predictions.json', { eager: true, import: 'default' })[
+  '/predictions.json'
+];
+const outcomes: Outcome[] = designs.map(
+  ([, d]) =>
+    published?.predictions.find((p) => p.name === d.name) ?? {
+      name: d.name,
+      error: `no published prediction${published ? ' in predictions.json' : 's yet'}: run npm run predict`,
+    },
+);
+document.querySelector('#published')!.textContent = published
+  ? `Published predictions from ${published.date}, git commit ${published.commit}.`
+  : 'No predictions published yet.';
 
 type Row = [label: string, value: (p: Prediction) => string, sub?: (p: Prediction) => string];
 const ROWS: (Row | string)[] = [

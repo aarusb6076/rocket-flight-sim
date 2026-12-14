@@ -9,6 +9,13 @@ export type Prediction = Barrowman &
 
 export type Outcome = Prediction | { name: string; error: string };
 
+/** predictions.json, written by npm run predict and read by the page. */
+export interface Published {
+  date: string;
+  commit: string;
+  predictions: Prediction[];
+}
+
 /** All results for a design, or the reason they cannot be computed yet (e.g. the first missing input). */
 export function predict(design: Design, getMotor: () => Motor): Outcome {
   try {
