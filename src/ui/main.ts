@@ -1,8 +1,11 @@
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import type { Design } from '../physics/types.ts';
+import { barrowman } from '../physics/barrowman.ts';
+import { cg } from '../physics/cg.ts';
 import { parseEng } from '../physics/motor.ts';
 import { predict, type Outcome, type Prediction } from '../predict.ts';
+import { clearRocket, showRocket } from './viewer.ts';
 
 // The page layer is the only place that converts metres to millimetres.
 const mm = (x: number) => `${(x * 1000).toFixed(1)} mm`;
@@ -12,16 +15,17 @@ const BARROWMAN =
   'axially symmetric rocket; sharp nose tip; thin flat-plate fins. Only the nose and fins carry ' +
   'lift here: body tube, shoulders and boat-tail add nothing to the centre of pressure.';
 
-const designs = Object.values(import.meta.glob<Design>('/designs/*.json', { eager: true, import: 'default' }));
+const designs = Object.entries(import.meta.glob<Design>('/designs/*.json', { eager: true, import: 'default' }));
+const stls = import.meta.glob<string>('/designs/*.stl', { eager: true, query: '?url', import: 'default' });
 const motors = import.meta.glob<string>('/motors/*.eng', { eager: true, query: '?raw', import: 'default' });
 
-const outcomes: Outcome[] = designs.map((d) =>
-  predict(d, () => {
-    const text = motors[`/${d.motor.file}`];
-    if (text === undefined) throw new Error(`missing input: motor.file "${d.motor.file}" not found`);
-    return parseEng(text);
-  }),
-);
+function motorOf(d: Design) {
+  const text = motors[`/${d.motor.file}`];
+  if (text === undefined) throw new Error(`missing input: motor.file "${d.motor.file}" not found`);
+  return parseEng(text);
+}
+
+const outcomes: Outcome[] = designs.map(([, d]) => predict(d, () => motorOf(d)));
 
 type Row = [label: string, value: (p: Prediction) => string, sub?: (p: Prediction) => string];
 const ROWS: (Row | string)[] = [
@@ -102,6 +106,34 @@ function renderGraphs(list: Prediction[]) {
   }
 }
 
+/** The picked rocket's STL, with its CG (lift-off) and CP markers computed by the physics functions. */
+function renderViewer(name: string) {
+  const [path, design] = designs.find(([, d]) => d.name === name)!;
+  const box = document.querySelector<HTMLElement>('#viewer')!;
+  const legend = document.querySelector('#legend')!;
+  const stl = stls[path.replace(/\.json$/, '.stl')];
+  if (!stl) {
+    clearRocket(box);
+    legend.replaceChildren(el('span', `No STL for ${name} yet: run fusion/export_rocket.py to write it.`, 'note'));
+    return;
+  }
+  try {
+    const x_cg = cg(design, motorOf(design), 0).x_cg;
+    const x_cp = barrowman(design).x_cp;
+    showRocket(box, stl, [
+      { x: x_cg, color: COLORS[0] },
+      { x: x_cp, color: COLORS[1] },
+    ]);
+    legend.replaceChildren(
+      el('span', `\u25CF Centre of gravity, lift-off: ${mm(x_cg)}`, 'cg'),
+      el('span', `\u25CF Centre of pressure: ${mm(x_cp)}`, 'cp'),
+    );
+  } catch (e) {
+    showRocket(box, stl, []);
+    legend.replaceChildren(el('span', `No markers yet: ${(e as Error).message}`, 'error'));
+  }
+}
+
 const pick = document.querySelector<HTMLSelectElement>('#pick')!;
 const other = document.querySelector<HTMLSelectElement>('#other')!;
 for (const o of outcomes) {
@@ -116,7 +148,11 @@ function update() {
   renderGraphs(list.filter((o): o is Prediction => !('error' in o)));
 }
 
-pick.addEventListener('change', update);
+pick.addEventListener('change', () => {
+  update();
+  renderViewer(pick.value);
+});
 other.addEventListener('change', update);
 addEventListener('resize', update);
 update();
+renderViewer(pick.value);

@@ -17,6 +17,9 @@
       .sub, .note { display: block; font-size: 0.85em; color: #57606a; }
       .error { color: #b42318; }
       .graphs > div { margin-top: 1rem; }
+      #legend { display: flex; gap: 1.5rem; }
+      .cg { color: #1f6feb; }
+      .cp { color: #d1661b; }
     </style>
   </head>
   <body>
@@ -29,6 +32,9 @@
     <table id="results"></table>
     <h2>Altitude and velocity</h2>
     <div class="graphs"><div id="altitude"></div><div id="velocity"></div></div>
+    <h2>Rocket (drag to rotate, scroll to zoom)</h2>
+    <div id="viewer"></div>
+    <p id="legend"></p>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
 </html>
