@@ -26,7 +26,9 @@ export function toyRocket(): Design {
   d.fins = { count: 4, root_chord: 0.05, tip_chord: 0.025, span: 0.03, sweep: 0.0525, root_le_from_nose: 0.3 };
   d.parts = [{ name: 'airframe', mass: 0.2, cg_from_nose: 0.25, measured_mass: null }];
   d.motor.cg_from_nose = 0.45;
+  d.motor.delay = 4;
   d.drag = { cd: 0.5, cd_source: 'toy' };
+  d.recovery = { chute_diameter: 0.3, chute_cd: 0.8 };
   d.launch = { rod_length: 1, site_altitude: 0, ground_temp_c: 15 };
   return d;
 }

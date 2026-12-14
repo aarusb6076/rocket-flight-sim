@@ -3,6 +3,7 @@ import { density } from './atmosphere.ts';
 import { barrowman, margin } from './barrowman.ts';
 import { cg } from './cg.ts';
 import { burnoutTime, thrust } from './motor.ts';
+import { chuteArea } from './recovery.ts';
 
 export interface FlightOptions {
   dt?: number; // RK4 step, s
@@ -23,7 +24,10 @@ function rk4(f: (t: number, y: State) => State, t: number, y: State, dt: number)
   ];
 }
 
-/** Vertical flight: pad, powered ascent, coast, apogee, descent; stops when h returns to 0. */
+/**
+ * Vertical flight: pad, powered ascent, coast, apogee, descent; stops when h returns to 0.
+ * The parachute opens at burnout + motor.delay. Before that the rocket falls with its own drag.
+ */
 export function simulate(design: Design, motor: Motor, opts: FlightOptions = {}): FlightResult {
   const dt = opts.dt ?? 0.001; // RK4: fixed dt = 0.001 s
   const d = need(design.body.diameter, 'body.diameter');
@@ -35,19 +39,23 @@ export function simulate(design: Design, motor: Motor, opts: FlightOptions = {})
   const marginBurnout = margin(x_cp, cg(design, motor, tBurnout).x_cg, d);
 
   // DRAG: D = 0.5 * rho * v^2 * Cd * A ; A = pi*d^2/4. Drag inputs are only read when drag is on.
-  let drag = (_h: number, _v: number) => 0;
+  // The parachute opens at burnout + delay; from then on the parachute's Cd and area replace the rocket's.
+  let drag = (_t: number, _h: number, _v: number) => 0;
   if (!opts.dragOff) {
-    const cd = need(design.drag.cd, 'drag.cd');
+    const cdA = need(design.drag.cd, 'drag.cd') * ((Math.PI * d ** 2) / 4);
     const site = need(design.launch.site_altitude, 'launch.site_altitude');
     const tempC = need(design.launch.ground_temp_c, 'launch.ground_temp_c');
-    const A = (Math.PI * d ** 2) / 4;
-    drag = (h, v) => 0.5 * density(h, site, tempC) * v ** 2 * cd * A;
+    const deployTime = tBurnout + need(design.motor.delay, 'motor.delay');
+    const chuteCdA =
+      need(design.recovery.chute_cd, 'recovery.chute_cd') *
+      chuteArea(need(design.recovery.chute_diameter, 'recovery.chute_diameter'));
+    drag = (t, h, v) => 0.5 * density(h, site, tempC) * v ** 2 * (t < deployTime ? cdA : chuteCdA);
   }
 
   // MOTION: dh/dt = v ; dv/dt = (T - D*sign(v))/m - g, with m = m(t) from the MASS row
   const f = (t: number, [h, v]: State): State => [
     v,
-    (thrust(motor, t) - drag(h, v) * Math.sign(v)) / cg(design, motor, t).mass - g,
+    (thrust(motor, t) - drag(t, h, v) * Math.sign(v)) / cg(design, motor, t).mass - g,
   ];
 
   const every = Math.round(0.01 / dt); // series sampled every 0.01 s
