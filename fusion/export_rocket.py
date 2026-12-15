@@ -10,6 +10,7 @@ Model conventions:
   * User parameters are named after the JSON fields, "." becoming "_":
     nose_length, body_diameter, body_length, fins_count, fins_root_chord,
     fins_tip_chord, fins_span, fins_sweep, fins_root_le_from_nose.
+    A length parameter must have a length unit (mm, cm, in...) in Fusion.
 
 The script picks an existing design JSON, overwrites only the fields Fusion knows
 (parameters found, parts, motor.cg_from_nose), keeps every other field as it was,
@@ -20,6 +21,7 @@ import json
 import math
 import os
 import re
+import tempfile
 import traceback
 
 import adsk.core
@@ -29,6 +31,8 @@ TAIL_AXIS = None  # set to '+X', '-X', '+Y', '-Y', '+Z' or '-Z' to match your mo
 
 AXES = {'+X': (0, 1), '-X': (0, -1), '+Y': (1, 1), '-Y': (1, -1), '+Z': (2, 1), '-Z': (2, -1)}
 UNIT_SIZES_M = (0.001, 0.01, 0.0254, 0.3048, 1.0)  # mm, cm, in, ft, m: STL files carry no unit
+UNITLESS = ('cp_factor', 'count', 'cd', 'chute_cd', 'ground_temp_c')  # every other field is a length, except delay
+TIP_TOLERANCE_M = 0.0001
 VERTEX = re.compile(r'vertex\s+(\S+)\s+(\S+)\s+(\S+)')
 
 
@@ -47,14 +51,18 @@ def along_axis(point_cm, axis):
     return s * (point_cm.x, point_cm.y, point_cm.z)[k] / 100.0
 
 
-def to_si(param, units):
-    if param.unit == '':
-        return param.value                      # unitless, e.g. fins_count
-    if units.isValidExpression('1 ' + param.unit, 'm'):
+def to_si(param, field, units):
+    if field in UNITLESS:
+        if param.unit == '':
+            return param.value
+        raise ValueError('%s must have no unit in Fusion, not "%s"' % (param.name, param.unit))
+    if field == 'delay':
+        if param.unit in ('', 's'):
+            return param.value                  # Fusion stores times in seconds
+        raise ValueError('%s must be in seconds, not "%s"' % (param.name, param.unit))
+    if param.unit and units.isValidExpression('1 ' + param.unit, 'm'):
         return param.value / 100.0              # Fusion stores lengths in cm
-    if units.isValidExpression('1 ' + param.unit, 'kg'):
-        return param.value                      # Fusion stores masses in kg
-    raise ValueError('%s: unit "%s" is not a length or a mass' % (param.name, param.unit))
+    raise ValueError('%s needs a length unit such as mm, not "%s"' % (param.name, param.unit))
 
 
 def to_rocket_frame(text, axis, model_extent_m):
@@ -109,7 +117,7 @@ def export(app, ui):
         if param is None:
             missing.append(name)
             continue
-        value = to_si(param, design.unitsManager)
+        value = to_si(param, path[-1], design.unitsManager)
         value = int(round(value)) if path[-1] == 'count' else tidy(value)
         node = rocket
         for key in path[:-1]:
@@ -121,6 +129,7 @@ def export(app, ui):
     root = design.rootComponent
     measured = {p['name']: p.get('measured_mass') for p in rocket.get('parts', [])}
     parts, total_mass, total_moment = [], 0.0, 0.0
+    used = set()
     for occ in root.occurrences:
         props = occ.getPhysicalProperties(adsk.fusion.CalculationAccuracy.HighCalculationAccuracy)
         mass, x = tidy(props.mass), tidy(along_axis(props.centerOfMass, axis))
@@ -130,28 +139,40 @@ def export(app, ui):
             rocket['motor']['cg_from_nose'] = x
             lines.append('  motor.cg_from_nose = %s   (component %s, not a part)' % (x, occ.name))
             continue
+        # Fusion names the first copy of component "nose" "nose:1"; a weighed mass may be under either name.
+        key = occ.name if occ.name in measured else occ.component.name
+        used.add(key)
         parts.append({'name': occ.name, 'mass': mass, 'cg_from_nose': x,
-                      'measured_mass': measured.get(occ.name)})
+                      'measured_mass': measured.get(key)})
         lines.append('  part %s: mass = %s kg, cg_from_nose = %s m' % (occ.name, mass, x))
     rocket['parts'] = parts
+    lost = [n for n, m in measured.items() if m is not None and n not in used]
+    if lost:
+        raise ValueError('measured_mass is filled in for %s, but the model has no such component. '
+                         'Rename the part in the JSON to match. Nothing was written.' % ', '.join(lost))
 
-    with open(json_path, 'w') as f:
-        json.dump(rocket, f, indent=2)
-        f.write('\n')
-
-    # STL, rewritten into the rocket frame.
+    # STL, rewritten into the rocket frame. Nothing is overwritten until the nose tip has been checked.
     stl_path = os.path.splitext(json_path)[0] + '.stl'
-    options = design.exportManager.createSTLExportOptions(root, stl_path)
+    raw_path = os.path.join(tempfile.mkdtemp(), 'rocket.stl')
+    options = design.exportManager.createSTLExportOptions(root, raw_path)
     options.isBinaryFormat = False
     options.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementMedium
     design.exportManager.execute(options)
     boxes = [o.boundingBox for o in root.occurrences] + [b.boundingBox for b in root.bRepBodies]
     lo = min(along_axis(b.minPoint, axis) * axis[1] for b in boxes)  # undo the sign: raw extent
     hi = max(along_axis(b.maxPoint, axis) * axis[1] for b in boxes)
-    with open(stl_path) as f:
-        text = f.read()
+    with open(raw_path) as f:
+        text = to_rocket_frame(f.read(), axis, hi - lo)
+    tip = min(float(m.group(1)) for m in VERTEX.finditer(text))
+    if abs(tip) > TIP_TOLERANCE_M:
+        raise ValueError('The nose tip is at %.2f mm along %s, not at the model origin, so every position '
+                         'would be shifted. Move the model (or fix TAIL_AXIS). Nothing was written.'
+                         % (tip * 1000, TAIL_AXIS))
+    with open(json_path, 'w') as f:
+        json.dump(rocket, f, indent=2)
+        f.write('\n')
     with open(stl_path, 'w') as f:
-        f.write(to_rocket_frame(text, axis, hi - lo))
+        f.write(text)
     lines.append('Wrote %s (metres, x from the nose tip)' % stl_path)
 
     lines.append('')

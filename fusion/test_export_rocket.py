@@ -21,4 +21,26 @@ out = ex.to_rocket_frame(stl, ex.AXES['-Y'], 0.300)
 verts = [[float(v) for v in m.groups()] for m in ex.VERTEX.finditer(out)]
 assert verts == [[0, 0, 0], [0.3, 0, -0.01], [0.3, 0.005, 0]], verts  # x = 0.3 m at the tail
 assert 'facet normal 1 0 -0' in out, out  # the -Y normal now points along +x (towards the tail)
+
+# Units: a length needs a length unit, a count must not have one.
+units = types.SimpleNamespace(isValidExpression=lambda e, u: e.split()[1] in ('mm', 'cm', 'm', 'in'))
+
+
+def param(unit, value):
+    return types.SimpleNamespace(name='p', unit=unit, value=value)
+
+
+def fails(*args):
+    try:
+        ex.to_si(*args)
+    except ValueError:
+        return True
+    return False
+
+
+assert abs(ex.to_si(param('mm', 4.5), 'span', units) - 0.045) < 1e-12  # Fusion holds 45 mm as 4.5 cm
+assert ex.to_si(param('', 3), 'count', units) == 3
+assert ex.to_si(param('s', 5), 'delay', units) == 5
+assert fails(param('', 45), 'span', units)  # 45 typed with no unit must not become 45 m
+assert fails(param('mm', 3), 'count', units)
 print('export_rocket checks passed')
