@@ -75,6 +75,9 @@ const LIMITS: Record<string, [min: number, max: number, unit: string]> = {
   'parts[].cg_from_nose': [0, 3, 'm'],
   'motor.cg_from_nose': [0, 3, 'm'],
   'motor.delay': [0, 20, 's'],
+  // Up to 125 g of propellant is the usual definition of a model rocket motor. In grams even the smallest is over 0.125.
+  '.eng header: propellant mass': [0.0001, 0.125, 'kg'],
+  '.eng header: total mass': [0.0005, 0.5, 'kg'],
   'drag.cd': [0.01, 3, '(no unit)'],
   'recovery.chute_diameter': [0.02, 3, 'm'],
   'recovery.chute_cd': [0.1, 3, '(no unit)'],
@@ -92,7 +95,7 @@ export function need(value: Num | undefined, field: string): number {
   const limits = LIMITS[field.replace(/\[\d+\]/, '[]')];
   if (limits && (value < limits[0] || value > limits[1])) {
     const [min, max, unit] = limits;
-    throw new InputError(`bad input: ${field} = ${value} is outside ${min} to ${max} ${unit} (design files are in SI units)`);
+    throw new InputError(`bad input: ${field} = ${value} is outside ${min} to ${max} ${unit}`);
   }
   return value;
 }

@@ -79,6 +79,11 @@ describe('Estes C6 file', () => {
     expect(() => parseEng(eng.replace('0.370 4.921', '0.370 -4.921'))).toThrow(/negative/);
     expect(() => parseEng(eng.replace('.0108', '.0308'))).toThrow(/propellant mass/);
   });
+  it('header masses typed in grams are an error that says kg', () => {
+    expect(() => parseEng(eng.replace('.0108 .0231', '10.8 23.1'))).toThrow(/propellant mass = 10\.8 .* kg/);
+    expect(() => parseEng(eng.replace('.0231', '23.1'))).toThrow(/total mass = 23\.1 .* kg/);
+    expect(() => parseEng(eng.replace('.0108', '0.3'))).toThrow(/propellant mass = 0\.3 .* kg/); // the smallest motors
+  });
   it('rejects zero impulse and reads only the first motor of a file', () => {
     expect(() => parseEng('Z 18 70 0 0.01 0.02 X\n0.5 0\n1 0')).toThrow(/no impulse/);
     expect(parseEng(`${eng}\n;\nD12 24 70 3-5 0.02 0.04 E\n0.1 20\n1 0`).points).toEqual(c6.points);

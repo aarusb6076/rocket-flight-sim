@@ -1,4 +1,4 @@
-import { InputError, type Motor } from './types.ts';
+import { InputError, need, type Motor } from './types.ts';
 
 /**
  * Reads the first motor of a RASP .eng file.
@@ -37,8 +37,8 @@ export function parseEng(text: string): Motor {
     diameter: num(header[1], 'diameter') / 1000, // file gives mm
     length: num(header[2], 'length') / 1000, // file gives mm
     delays: header[3].split(/[-,]/).map(Number).filter(Number.isFinite), // "P" (plugged) has no delay
-    propMass: num(header[4], 'propellant mass'),
-    totalMass: num(header[5], 'total mass'),
+    propMass: need(num(header[4], 'propellant mass'), '.eng header: propellant mass'),
+    totalMass: need(num(header[5], 'total mass'), '.eng header: total mass'),
     points,
   };
   if (!(impulse(motor) > 0)) throw new InputError('.eng: the thrust curve has no impulse');
