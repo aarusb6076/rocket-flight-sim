@@ -119,6 +119,7 @@ describe('flights and inputs that must not be published', () => {
     ['delay the motor is not sold with', (d) => (d.motor.delay = 4.2), 'motor.delay = 4.2'],
     ['negative delay', (d) => (d.motor.delay = -3), 'motor.delay'],
     ['no parts', (d) => (d.parts = []), 'missing input: parts'],
+    ['a null part', (d) => d.parts.push(null as never), 'missing input: parts[1]'],
     ['weighed mass of zero', (d) => (d.parts[0].measured_mass = 0), 'parts[0].measured_mass'],
     ['mass typed as text', (d) => (d.parts[0].measured_mass = '0.045' as never), 'parts[0].measured_mass'],
     ['no fins section', (d) => delete (d as Partial<Design>).fins, 'missing input: fins'],

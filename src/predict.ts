@@ -94,7 +94,10 @@ export function checkSections(design: Design) {
     if (typeof design[key] !== 'object' || design[key] === null) throw new InputError(`missing input: ${key}`);
   }
   if (!Array.isArray(design.parts)) throw new InputError('missing input: parts');
-  design.parts.forEach((p, i) => rejectUnknown(p, KEYS.parts, `parts[${i}].`));
+  design.parts.forEach((p, i) => {
+    if (typeof p !== 'object' || p === null) throw new InputError(`missing input: parts[${i}]`);
+    rejectUnknown(p, KEYS.parts, `parts[${i}].`);
+  });
 }
 
 /**
