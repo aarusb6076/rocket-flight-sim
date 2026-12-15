@@ -31,14 +31,17 @@ TAIL_AXIS = None  # set to '+X', '-X', '+Y', '-Y', '+Z' or '-Z' to match your mo
 
 AXES = {'+X': (0, 1), '-X': (0, -1), '+Y': (1, 1), '-Y': (1, -1), '+Z': (2, 1), '-Z': (2, -1)}
 UNIT_SIZES_M = (0.001, 0.01, 0.0254, 0.3048, 1.0)  # mm, cm, in, ft, m: STL files carry no unit
+NOT_FROM_FUSION = ('expected_impulse', 'measured_mass')  # motor data and weighed masses, typed in by hand
 UNITLESS = ('cp_factor', 'count', 'cd', 'chute_cd', 'ground_temp_c')  # every other field is a length, except delay
 TIP_TOLERANCE_M = 0.0001
 VERTEX = re.compile(r'vertex\s+(\S+)\s+(\S+)\s+(\S+)')
 
 
 def numeric_fields(node, path=()):
-    """Paths of every number-or-null field, skipping strings and the parts list."""
+    """Paths of every number-or-null field, skipping strings, the parts list and hand-typed values."""
     for key, value in node.items():
+        if key in NOT_FROM_FUSION:
+            continue
         if isinstance(value, dict):
             yield from numeric_fields(value, path + (key,))
         elif value is None or isinstance(value, (int, float)):

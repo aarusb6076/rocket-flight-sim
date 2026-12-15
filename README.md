@@ -44,6 +44,8 @@ Any key the simulator does not know is an error, so a misspelt field cannot be i
 - `fins.span` runs from the body surface to the fin tip.
 - `fins.sweep` is the distance along the body from the root leading edge to the tip leading edge.
 - `parts` leaves out the motor. `measured_mass`, when filled in, replaces `mass`.
+- `motor.expected_impulse` is the motor's published total impulse in N s. The `.eng` file must agree with it to within 1%.
+- `motor.measured_mass` is optional: the weighed mass of the loaded motor, which replaces the mass in the `.eng` file.
 - `drag.cd_source` says where the drag coefficient came from. It is required.
 - `nose.cp_factor` is optional and replaces the standard factor for the nose shape.
 - `boat_tail` is optional. If the rocket has one, add it, or its stability will be overstated:

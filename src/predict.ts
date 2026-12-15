@@ -1,11 +1,15 @@
 // Every result for one design, shared by the scripts (Node) and the page (browser).
 import { InputError, need, type Design, type FlightResult, type Motor } from './physics/types.ts';
 import { barrowman, type Barrowman } from './physics/barrowman.ts';
-import { cg } from './physics/cg.ts';
+import { cg, loadedMotorMass } from './physics/cg.ts';
+import { impulse } from './physics/motor.ts';
 import { simulate } from './physics/flight.ts';
 
 /** MARGIN: the smallest stability margin, in calibres, that is published. One calibre is the usual rule for model rockets. */
 export const MIN_MARGIN = 1.0;
+
+/** THRUST: the largest difference allowed between the .eng file's impulse and motor.expected_impulse. */
+const IMPULSE_TOLERANCE = 0.01;
 
 /** What a prediction was computed from, kept with it so a later change to the files can be seen. */
 export interface Inputs {
@@ -50,6 +54,16 @@ function checkInputs(design: Design, motor: Motor) {
   if (motor.diameter > need(design.body.diameter, 'body.diameter')) {
     throw new InputError(`bad input: motor ${motor.name} is wider than body.diameter`);
   }
+  const expected = need(design.motor.expected_impulse, 'motor.expected_impulse');
+  const J = impulse(motor);
+  if (Math.abs(J - expected) > IMPULSE_TOLERANCE * expected) {
+    throw new InputError(
+      `bad input: ${design.motor.file} has an impulse of ${J.toFixed(3)} N s, more than 1% from motor.expected_impulse = ${expected}`,
+    );
+  }
+  if (loadedMotorMass(design, motor) <= motor.propMass) {
+    throw new InputError(`bad input: motor.measured_mass must be more than the ${motor.propMass} kg of propellant`);
+  }
   const delay = need(design.motor.delay, 'motor.delay');
   if (!motor.delays.includes(delay)) {
     throw new InputError(`bad input: motor.delay = ${delay}, but ${motor.name} is sold with ${motor.delays.join(', ') || 'no delay'}`);
@@ -64,7 +78,7 @@ const KEYS: { [S in keyof Design]-?: NonNullable<Design[S]> extends string ? tru
   fins: { count: true, root_chord: true, tip_chord: true, span: true, sweep: true, root_le_from_nose: true },
   boat_tail: { aft_diameter: true, length: true, start_from_nose: true },
   parts: { name: true, mass: true, cg_from_nose: true, measured_mass: true }, // the keys of each part
-  motor: { file: true, cg_from_nose: true, delay: true },
+  motor: { file: true, cg_from_nose: true, delay: true, expected_impulse: true, measured_mass: true },
   drag: { cd: true, cd_source: true },
   recovery: { chute_diameter: true, chute_cd: true },
   launch: { rod_length: true, site_altitude: true, ground_temp_c: true },

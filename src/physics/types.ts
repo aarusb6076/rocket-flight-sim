@@ -18,7 +18,13 @@ export interface Design {
   // Leave the block out for a rocket with no boat-tail. Its front diameter is the body's.
   boat_tail?: { aft_diameter: Num; length: Num; start_from_nose: Num };
   parts: { name: string; mass: Num; cg_from_nose: Num; measured_mass: Num }[]; // excludes the motor
-  motor: { file: string; cg_from_nose: Num; delay: Num };
+  motor: {
+    file: string;
+    cg_from_nose: Num;
+    delay: Num;
+    expected_impulse: Num; // N s, from the motor's published data; checked against the .eng file
+    measured_mass?: Num; // weighed, loaded; when not null it replaces the .eng header's total mass
+  };
   drag: { cd: Num; cd_source: string };
   recovery: { chute_diameter: Num; chute_cd: Num };
   launch: { rod_length: Num; site_altitude: Num; ground_temp_c: Num }; // ground temperature in °C
@@ -75,6 +81,8 @@ const LIMITS: Record<string, [min: number, max: number, unit: string]> = {
   'parts[].cg_from_nose': [0, 3, 'm'],
   'motor.cg_from_nose': [0, 3, 'm'],
   'motor.delay': [0, 20, 's'],
+  'motor.expected_impulse': [0.1, 320, 'N s'],
+  'motor.measured_mass': [0.0005, 0.5, 'kg'],
   // Up to 125 g of propellant is the usual definition of a model rocket motor. In grams even the smallest is over 0.125.
   '.eng header: propellant mass': [0.0001, 0.125, 'kg'],
   '.eng header: total mass': [0.0005, 0.5, 'kg'],

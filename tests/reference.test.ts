@@ -20,7 +20,7 @@ function rocket(edit: (d: Design) => void = () => {}): Design {
     body: { diameter: 0.0248, length: 0.2665 },
     fins: { count: 3, root_chord: 0.05, tip_chord: 0.025, span: 0.045, sweep: 0.025, root_le_from_nose: 0.2865 },
     parts: [{ name: 'airframe', mass: 0.045, cg_from_nose: 0.211608, measured_mass: null }],
-    motor: { file: 'tests/data/Estes_C6.eng', cg_from_nose: 0.3015, delay: 5 },
+    motor: { file: 'tests/data/Estes_C6.eng', cg_from_nose: 0.3015, delay: 5, expected_impulse: 8.82 },
     drag: { cd: 0.75, cd_source: 'test value' },
     recovery: { chute_diameter: 0.3, chute_cd: 0.8 },
     launch: { rod_length: 0.9, site_altitude: 0, ground_temp_c: 15 },
@@ -102,6 +102,12 @@ describe('whole C6 flight with drag and parachute, against the separate solver',
     expect(r.ejectionTime).toBeCloseTo(6.86, 9); // 0.40 s before apogee
     expect(r.ejectionVelocity).toBeGreaterThan(0);
   });
+  it('motor.measured_mass replaces the header mass: a 24.1 g motor', () => {
+    const weighed = (kg: number | null) => simulate(rocket((d) => (d.motor.measured_mass = kg)), c6);
+    within(weighed(0.0241).apogee, 301.62323, 1e-4);
+    within(weighed(0.0241).rodExitVelocity, 16.6059, 1e-4);
+    expect(weighed(null)).toEqual(simulate(rocket(), c6));
+  });
   it('3 s delay, and a 1500 m site at 30 °C', () => {
     within(simulate(rocket((d) => (d.motor.delay = 3)), c6).apogee, 273.11667, 1e-4);
     const high = rocket((d) => Object.assign(d.launch, { site_altitude: 1500, ground_temp_c: 30 }));
@@ -125,6 +131,12 @@ describe('flights and inputs that must not be published', () => {
     ['negative delay', (d) => (d.motor.delay = -3), 'motor.delay'],
     ['no parts', (d) => (d.parts = []), 'missing input: parts'],
     ['a null part', (d) => d.parts.push(null as never), 'missing input: parts[1]'],
+    ['no expected impulse', (d) => (d.motor.expected_impulse = null), 'missing input: motor.expected_impulse'],
+    ['impulse over 1% above', (d) => (d.motor.expected_impulse = 8.72), 'has an impulse of 8.817 N s'],
+    ['impulse over 1% below', (d) => (d.motor.expected_impulse = 8.92), 'has an impulse of 8.817 N s'],
+    ['impulse within 1%', (d) => (d.motor.expected_impulse = 8.9), 'no error'],
+    ['weighed motor in grams', (d) => (d.motor.measured_mass = 24.1), 'motor.measured_mass = 24.1'],
+    ['weighed motor lighter than its propellant', (d) => (d.motor.measured_mass = 0.01), 'motor.measured_mass must be more'],
     ['weighed mass of zero', (d) => (d.parts[0].measured_mass = 0), 'parts[0].measured_mass'],
     ['mass typed as text', (d) => (d.parts[0].measured_mass = '0.045' as never), 'parts[0].measured_mass'],
     ['no fins section', (d) => delete (d as Partial<Design>).fins, 'missing input: fins'],

@@ -1,6 +1,7 @@
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import type { Design } from '../physics/types.ts';
+import { loadedMotorMass } from '../physics/cg.ts';
 import { impulse, parseEng } from '../physics/motor.ts';
 import { checkPublished, rocketLength, type Outcome, type Prediction, type Published } from '../predict.ts';
 import { clearRocket, showRocket, type Marker } from './viewer.ts';
@@ -52,7 +53,7 @@ const ROWS: (Row | string)[] = [
   [
     'Motor',
     (p) => `${p.motor.name}, ${p.motor.delays.length ? `${p.design.motor.delay} s delay` : 'no delay'}`,
-    (p) => `${impulse(p.motor).toFixed(2)} N s, ${(p.motor.totalMass * 1000).toFixed(1)} g loaded, from ${p.design.motor.file}`,
+    (p) => `${impulse(p.motor).toFixed(2)} N s, ${(loadedMotorMass(p.design, p.motor) * 1000).toFixed(1)} g loaded${p.design.motor.measured_mass ? ' (weighed)' : ''}, from ${p.design.motor.file}`,
   ],
   ['Centre of gravity, lift-off', (p) => mm(p.x_cg_liftoff)],
   ['Centre of gravity, burnout', (p) => mm(p.x_cg_burnout)],
