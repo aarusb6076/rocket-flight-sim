@@ -14,7 +14,8 @@ export function loadDesign(path: string): Design {
 
 export function loadMotor(design: Design): Motor {
   const file = design.motor.file;
-  if (!file || !existsSync(resolve(ROOT, file))) throw new InputError(`missing input: motor.file "${file}" not found`);
+  if (!file) throw new InputError('missing input: motor.file');
+  if (!existsSync(resolve(ROOT, file))) throw new InputError(`missing input: motor.file "${file}" not found`);
   return parseEng(readFileSync(resolve(ROOT, file), 'utf8'));
 }
 

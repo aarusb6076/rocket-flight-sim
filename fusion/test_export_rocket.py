@@ -9,7 +9,7 @@ for name in ('adsk', 'adsk.core', 'adsk.fusion'):  # stand-ins so the script imp
 sys.path.insert(0, os.path.dirname(__file__))
 import export_rocket as ex  # noqa: E402
 
-with open(os.path.join(os.path.dirname(__file__), '..', 'designs', 'r1.json')) as f:
+with open(os.path.join(os.path.dirname(__file__), '..', 'designs', 'r01.json')) as f:
     names = ['_'.join(p) for p in ex.numeric_fields(json.load(f))]
 assert 'fins_root_chord' in names and 'fins_count' in names and 'launch_ground_temp_c' in names, names
 assert not any(n.startswith(('parts', 'nose_shape', 'motor_file', 'drag_cd_source', 'motor_expected', 'motor_measured')) for n in names), names

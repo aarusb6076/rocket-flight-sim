@@ -34,7 +34,7 @@ describe('CG and MASS rows (toy numbers)', () => {
   });
 });
 
-describe('T3 checkpoint: R1 against fixtures/r1_hand.json, within 0.0001 m', () => {
+describe('T3 checkpoint: R01 against fixtures/r1_hand.json, within 0.0001 m', () => {
   it('cg_liftoff', () => {
     expect(Math.abs(cg(r1, r1Motor(), 0).x_cg - fixture('cg_liftoff'))).toBeLessThan(1e-4);
   });

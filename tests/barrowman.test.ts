@@ -40,7 +40,7 @@ describe('Barrowman rows (toy geometry)', () => {
   });
 });
 
-describe('T4 checkpoint: R1 against fixtures/r1_hand.json, within 0.0001', () => {
+describe('T4 checkpoint: R01 against fixtures/r1_hand.json, within 0.0001', () => {
   const close = (got: number, key: string) => expect(Math.abs(got - fixture(key))).toBeLessThan(1e-4);
   it('cn_fins', () => close(barrowman(r1).cn_fins, 'cn_fins'));
   it('x_fins', () => close(barrowman(r1).x_fins, 'x_fins'));

@@ -38,7 +38,7 @@ describe('parachute event in simulate (toy)', () => {
   });
 });
 
-describe('T7 checkpoint: R1 against fixtures/r1_hand.json', () => {
+describe('T7 checkpoint: R01 against fixtures/r1_hand.json', () => {
   it('landingSpeed matches descent_speed within 1%', () => {
     const expected = fixture('descent_speed');
     expect(Math.abs(simulate(r1, r1Motor()).landingSpeed - expected) / expected).toBeLessThan(0.01);

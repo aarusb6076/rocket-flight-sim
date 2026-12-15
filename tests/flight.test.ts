@@ -88,7 +88,7 @@ describe('pad and drag (toy)', () => {
   });
 });
 
-describe('T6 checkpoint: R1 against fixtures/r1_hand.json', () => {
+describe('T6 checkpoint: R01 against fixtures/r1_hand.json', () => {
   const within1pc = (got: number, key: string) =>
     expect(Math.abs(got - fixture(key)) / Math.abs(fixture(key))).toBeLessThan(0.01);
   it('burnout_velocity_no_drag within 1%', () => {

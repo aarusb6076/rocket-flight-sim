@@ -1,0 +1,20 @@
+{
+  "name": "R09",
+  "nose": { "shape": null, "length": null },
+  "body": { "diameter": null, "length": null },
+  "fins": {
+    "count": null,
+    "root_chord": null,
+    "tip_chord": null,
+    "span": null,
+    "sweep": null,
+    "root_le_from_nose": null
+  },
+  "parts": [
+    { "name": null, "mass": null, "cg_from_nose": null, "measured_mass": null }
+  ],
+  "motor": { "file": null, "cg_from_nose": null, "delay": null, "expected_impulse": null, "measured_mass": null },
+  "drag": { "cd": null, "cd_source": null },
+  "recovery": { "chute_diameter": null, "chute_cd": null },
+  "launch": { "rod_length": null, "site_altitude": null, "ground_temp_c": null }
+}

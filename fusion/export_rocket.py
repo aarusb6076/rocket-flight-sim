@@ -1,4 +1,4 @@
-"""Export the open Fusion design into a design JSON (e.g. designs/r1.json) plus an STL.
+"""Export the open Fusion design into a design JSON (e.g. designs/r01.json) plus an STL.
 
 Run inside Fusion: Utilities > Scripts and Add-Ins > Scripts > + > this file.
 
@@ -14,7 +14,7 @@ Model conventions:
 
 The script picks an existing design JSON, overwrites only the fields Fusion knows
 (parameters found, parts, motor.cg_from_nose), keeps every other field as it was,
-and writes the STL next to it (r1.json -> r1.stl). The STL is rewritten into the
+and writes the STL next to it (r01.json -> r01.stl). The STL is rewritten into the
 rocket frame: metres, x from the nose tip towards the tail.
 """
 import json
@@ -31,14 +31,15 @@ TAIL_AXIS = None  # set to '+X', '-X', '+Y', '-Y', '+Z' or '-Z' to match your mo
 
 AXES = {'+X': (0, 1), '-X': (0, -1), '+Y': (1, 1), '-Y': (1, -1), '+Z': (2, 1), '-Z': (2, -1)}
 UNIT_SIZES_M = (0.001, 0.01, 0.0254, 0.3048, 1.0)  # mm, cm, in, ft, m: STL files carry no unit
-NOT_FROM_FUSION = ('expected_impulse', 'measured_mass')  # motor data and weighed masses, typed in by hand
+# Text fields, motor data and weighed masses are typed in by hand.
+NOT_FROM_FUSION = ('name', 'shape', 'file', 'cd_source', 'expected_impulse', 'measured_mass')
 UNITLESS = ('cp_factor', 'count', 'cd', 'chute_cd', 'ground_temp_c')  # every other field is a length, except delay
 TIP_TOLERANCE_M = 0.0001
 VERTEX = re.compile(r'vertex\s+(\S+)\s+(\S+)\s+(\S+)')
 
 
 def numeric_fields(node, path=()):
-    """Paths of every number-or-null field, skipping strings, the parts list and hand-typed values."""
+    """Paths of every number-or-null field, skipping text, the parts list and hand-typed values."""
     for key, value in node.items():
         if key in NOT_FROM_FUSION:
             continue
@@ -102,7 +103,7 @@ def export(app, ui):
         raise ValueError('No active Fusion design.')
 
     dialog = ui.createFileDialog()
-    dialog.title = 'Design JSON to update (e.g. designs/r1.json)'
+    dialog.title = 'Design JSON to update (e.g. designs/r01.json)'
     dialog.filter = 'JSON (*.json)'
     if dialog.showOpen() != adsk.core.DialogResults.DialogOK:
         return None

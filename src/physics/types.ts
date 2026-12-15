@@ -17,15 +17,15 @@ export interface Design {
   };
   // Leave the block out for a rocket with no boat-tail. Its front diameter is the body's.
   boat_tail?: { aft_diameter: Num; length: Num; start_from_nose: Num };
-  parts: { name: string; mass: Num; cg_from_nose: Num; measured_mass: Num }[]; // excludes the motor
+  parts: { name: string | null; mass: Num; cg_from_nose: Num; measured_mass: Num }[]; // excludes the motor
   motor: {
-    file: string;
+    file: string | null;
     cg_from_nose: Num;
     delay: Num;
     expected_impulse: Num; // N s, from the motor's published data; checked against the .eng file
     measured_mass?: Num; // weighed, loaded; when not null it replaces the .eng header's total mass
   };
-  drag: { cd: Num; cd_source: string };
+  drag: { cd: Num; cd_source: string | null };
   recovery: { chute_diameter: Num; chute_cd: Num };
   launch: { rod_length: Num; site_altitude: Num; ground_temp_c: Num }; // ground temperature in °C
 }

@@ -1,9 +1,9 @@
-// Test inputs: R1, the student's hand-calculated answers, and a toy motor.
+// Test inputs: R01, the student's hand-calculated answers, and a toy motor.
 import { existsSync, readFileSync } from 'node:fs';
 import { need, type Design } from '../src/physics/types.ts';
 import { loadDesign, loadMotor } from '../scripts/load.ts';
 
-export const r1 = loadDesign('designs/r1.json');
+export const r1 = loadDesign('designs/r01.json');
 export const r1Motor = () => loadMotor(r1);
 
 const FIXTURE = 'fixtures/r1_hand.json';

@@ -18,7 +18,7 @@ export interface Inputs {
 }
 
 export type Prediction = Barrowman &
-  FlightResult & { name: string; x_cg_liftoff: number; x_cg_burnout: number; cd: number; cd_source: string } & Inputs;
+  FlightResult & { name: string; x_cg_liftoff: number; x_cg_burnout: number; cd: number; cd_source: string | null } & Inputs;
 
 export type Outcome = Prediction | { name: string; error: string };
 

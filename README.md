@@ -4,13 +4,13 @@ A browser-based simulator for single-stage model rockets, written in TypeScript.
 
 ## Status
 
-The simulator works, but the real rocket data is not in yet. The files in `designs/` are templates full of `null`, and `motors/` has no motor file. Until they are filled in:
+The simulator works, but the real rocket data is not in yet. `designs/` holds ten templates, R01 to R10, with every value `null`, and `motors/` has no motor file. Until they are filled in:
 
 - the page shows no predictions
 - `npm run compare` and `npm run predict` stop and name the first missing input
-- 13 of the 72 tests fail, because they compare rocket R1 with hand calculations that are not written yet
+- 13 of the 93 tests fail, because they compare rocket R01 with hand calculations that are not written yet
 
-The other 59 tests pass. They include a full Estes C6 flight that agrees with a separately written solver to within 0.01% on apogee.
+The other 80 tests pass. They include a full Estes C6 flight that agrees with a separately written solver to within 0.01% on apogee.
 
 ## Run it
 
@@ -29,12 +29,12 @@ npm run dev
 | `npm run predict` | Saves every result to `predictions.json`, with the date and git commit |
 | `npm run build` | Builds the page to static files in `dist/` |
 
-The page only shows numbers from `predictions.json`, so run `npm run predict` first. It refuses to run if there are uncommitted changes or if any design has a missing or bad input.
+The page only shows numbers from `predictions.json`, so run `npm run predict` first. It refuses to run if there are uncommitted changes or if any of the ten designs has a missing or bad input.
 
 ## Add a rocket
 
 1. Put the motor's RASP `.eng` file in `motors/`. [ThrustCurve.org](https://www.thrustcurve.org) has them.
-2. Fill in a file in `designs/`, or copy one and give it a new `name`.
+2. Fill in that rocket's file in `designs/`, for example `r01.json` for R01.
 3. Commit, then run `npm run predict`.
 
 Design files use **metres, kilograms and seconds**, with ground temperature in °C. Positions are measured from the nose tip towards the tail.

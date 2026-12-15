@@ -11,7 +11,7 @@ describe('ATMOSPHERE row', () => {
     // T = 281.65 K, p = 101325 * (281.65/288.15)^5.256 = 89875 Pa, rho = p / (287.05 * T)
     expect(density(1000, 0, 15)).toBeCloseTo(1.1117, 4);
   });
-  it('R1 ground density matches rho_ground in fixtures/r1_hand.json within 0.001', () => {
+  it('R01 ground density matches rho_ground in fixtures/r1_hand.json within 0.001', () => {
     const { site_altitude, ground_temp_c } = r1.launch;
     const rho = density(0, need(site_altitude, 'launch.site_altitude'), need(ground_temp_c, 'launch.ground_temp_c'));
     expect(Math.abs(rho - fixture('rho_ground'))).toBeLessThan(0.001);
