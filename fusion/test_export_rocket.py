@@ -43,4 +43,23 @@ assert ex.to_si(param('', 3), 'count', units) == 3
 assert ex.to_si(param('s', 5), 'delay', units) == 5
 assert fails(param('', 45), 'span', units)  # 45 typed with no unit must not become 45 m
 assert fails(param('mm', 3), 'count', units)
+
+
+# Parts: a group with no bodies of its own is opened up, so a motor inside it is found.
+class Occurrences(list):
+    @property
+    def count(self):
+        return len(self)
+
+
+def occ(name, bodies=1, children=()):
+    return types.SimpleNamespace(name=name, bRepBodies=types.SimpleNamespace(count=bodies),
+                                 childOccurrences=Occurrences(children))
+
+
+model = Occurrences([occ('Nose'), occ('Motor retainer cap'), occ('Fin can, 18 mm motor mount'),
+                     occ('Bought parts', 0, [occ('Estes C6-5 engine 18 x 70'), occ('Parachute')])])
+names = [o.name for o in ex.leaf_parts(model)]
+assert names == ['Nose', 'Motor retainer cap', 'Fin can, 18 mm motor mount', 'Estes C6-5 engine 18 x 70', 'Parachute'], names
+assert [n for n in names + ['motor'] if ex.MOTOR_NAME.search(n)] == ['Estes C6-5 engine 18 x 70', 'motor']
 print('export_rocket checks passed')

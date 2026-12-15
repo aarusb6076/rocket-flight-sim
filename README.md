@@ -54,7 +54,7 @@ Any key the simulator does not know is an error, so a misspelt field cannot be i
 "boat_tail": { "aft_diameter": null, "length": null, "start_from_nose": null }
 ```
 
-`fusion/export_rocket.py` runs inside Fusion and fills in the dimensions, masses and 3D model from a CAD design. The instructions are at the top of the file. It has been tested outside Fusion only.
+`fusion/export_rocket.py` runs inside Fusion and fills in the dimensions, masses and 3D model from a CAD design. The instructions are at the top of the file. It has been run inside Fusion on R01; the report it printed is in `fusion/report_r01.txt`.
 
 ## How it works
 

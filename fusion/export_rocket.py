@@ -5,8 +5,10 @@ Run inside Fusion: Utilities > Scripts and Add-Ins > Scripts > + > this file.
 Model conventions:
   * The nose tip sits at the model origin.
   * TAIL_AXIS (below) names the model axis pointing from the nose tip to the tail.
-  * Every part is one top-level component. A top-level component named "motor"
-    is left out of "parts" (parts exclude the motor) and gives motor.cg_from_nose.
+  * Every part is one component. A component that only groups others (it has no
+    bodies of its own) is opened up, and the components inside it are the parts.
+  * Exactly one component is the motor: named "motor", or with the word "engine" in
+    its name. It is left out of "parts" and gives motor.cg_from_nose.
   * User parameters are named after the JSON fields, "." becoming "_":
     nose_length, body_diameter, body_length, fins_count, fins_root_chord,
     fins_tip_chord, fins_span, fins_sweep, fins_root_le_from_nose.
@@ -35,6 +37,7 @@ UNIT_SIZES_M = (0.001, 0.01, 0.0254, 0.3048, 1.0)  # mm, cm, in, ft, m: STL file
 NOT_FROM_FUSION = ('name', 'shape', 'file', 'cd_source', 'expected_impulse', 'measured_mass')
 UNITLESS = ('cp_factor', 'count', 'cd', 'chute_cd', 'ground_temp_c')  # every other field is a length, except delay
 TIP_TOLERANCE_M = 0.0001
+MOTOR_NAME = re.compile(r'^motor$|\bengine\b', re.IGNORECASE)  # not "Motor retainer" or "18 mm motor mount"
 VERTEX = re.compile(r'vertex\s+(\S+)\s+(\S+)\s+(\S+)')
 
 
@@ -47,6 +50,15 @@ def numeric_fields(node, path=()):
             yield from numeric_fields(value, path + (key,))
         elif value is None or isinstance(value, (int, float)):
             yield path + (key,)
+
+
+def leaf_parts(occurrences):
+    """Every part, opening up components that hold other components but no bodies of their own."""
+    for occ in occurrences:
+        if occ.childOccurrences.count and not occ.bRepBodies.count:
+            yield from leaf_parts(occ.childOccurrences)
+        else:
+            yield occ
 
 
 def along_axis(point_cm, axis):
@@ -111,7 +123,7 @@ def export(app, ui):
     with open(json_path) as f:
         rocket = json.load(f)
 
-    lines = ['Wrote to %s (SI units):' % json_path]
+    lines = ['Wrote to %s (SI units):' % os.path.basename(json_path)]
     missing = []
 
     # User parameters named after the JSON fields.
@@ -119,7 +131,8 @@ def export(app, ui):
         name = '_'.join(path)
         param = design.userParameters.itemByName(name)
         if param is None:
-            missing.append(name)
+            if name != 'motor_cg_from_nose':  # measured from the motor component below
+                missing.append(name)
             continue
         value = to_si(param, path[-1], design.unitsManager)
         value = int(round(value)) if path[-1] == 'count' else tidy(value)
@@ -129,19 +142,24 @@ def export(app, ui):
         node[path[-1]] = value
         lines.append('  %s = %s' % ('.'.join(path), value))
 
-    # Mass and centre of mass of every top-level component.
+    # Mass and centre of mass of every part, and of the motor.
     root = design.rootComponent
     measured = {p['name']: p.get('measured_mass') for p in rocket.get('parts', [])}
     parts, total_mass, total_moment = [], 0.0, 0.0
     used = set()
-    for occ in root.occurrences:
+    occurrences = list(leaf_parts(root.occurrences))
+    motors = [occ.name for occ in occurrences if MOTOR_NAME.search(occ.component.name)]
+    if len(motors) != 1:
+        raise ValueError('The model must have exactly one motor: a component named "motor", or with "engine" in '
+                         'its name. Found: %s. Nothing was written.' % (', '.join(motors) or 'none'))
+    for occ in occurrences:
         props = occ.getPhysicalProperties(adsk.fusion.CalculationAccuracy.HighCalculationAccuracy)
         mass, x = tidy(props.mass), tidy(along_axis(props.centerOfMass, axis))
         total_mass += mass
         total_moment += mass * x
-        if occ.component.name.lower() == 'motor':
+        if occ.name in motors:
             rocket['motor']['cg_from_nose'] = x
-            lines.append('  motor.cg_from_nose = %s   (component %s, not a part)' % (x, occ.name))
+            lines.append('  motor.cg_from_nose = %s m   (component %s, %s kg, not a part)' % (x, occ.name, mass))
             continue
         # Fusion names the first copy of component "nose" "nose:1"; a weighed mass may be under either name.
         key = occ.name if occ.name in measured else occ.component.name
@@ -177,15 +195,15 @@ def export(app, ui):
         f.write('\n')
     with open(stl_path, 'w') as f:
         f.write(text)
-    lines.append('Wrote %s (metres, x from the nose tip)' % stl_path)
+    lines.append('Wrote %s (metres, x from the nose tip)' % os.path.basename(stl_path))
 
     lines.append('')
     if total_mass > 0:
-        lines.append('Check against the root component Properties panel (all top-level components):')
+        lines.append('Check against the root component Properties panel (every part and the motor):')
         lines.append('  mass = %s kg, centre of gravity = %s m from the nose tip'
                      % (tidy(total_mass), tidy(total_moment / total_mass)))
     if root.bRepBodies.count:
-        lines.append('WARNING: %d bodies sit in the root component, outside any top-level '
+        lines.append('WARNING: %d bodies sit in the root component, outside any '
                      'component, and are not in parts.' % root.bRepBodies.count)
     if missing:
         lines.append('No user parameter for (left unchanged): ' + ', '.join(missing))

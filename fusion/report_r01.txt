@@ -1,0 +1,29 @@
+Report printed by fusion/export_rocket.py, run inside Fusion 2707.1.23 on 2026-12-15 on r01_baseline.f3d
+with TAIL_AXIS = "+X" and a copy of designs/r01.json. A small runner script chose the file in place of the file dialog.
+Masses are what the CAD model says, not weighed.
+---
+Wrote to r01.json (SI units):
+  nose.length = 0.07
+  body.diameter = 0.0248
+  body.length = 0.28
+  fins.count = 3
+  fins.root_chord = 0.05
+  fins.tip_chord = 0.025
+  fins.span = 0.045
+  fins.sweep = 0.025
+  fins.root_le_from_nose = 0.2865
+  part Nose cone ogive 70 mm with cord bar, PETG FDM, 1.2 wall:1: mass = 0.00779496894 kg, cg_from_nose = 0.0549678598 m
+  part Body tube Estes BT-50 24.8 x 24.1, cut to 213.5 mm:1: mass = 0.00513168019 kg, cg_from_nose = 0.176779879 m
+  part Fin can, 3 fins, 18 mm motor mount, M22x1.5 retainer thread, PETG FDM:1: mass = 0.023433998 kg, cg_from_nose = 0.31142397 m
+  part Motor retainer cap M22x1.5, PETG FDM:1: mass = 0.00202373698 kg, cg_from_nose = 0.345404482 m
+  part Launch lug for 1/8 in rod, 4.0 bore x 30, PETG FDM:1: mass = 0.000446179271 kg, cg_from_nose = 0.21 m
+  motor.cg_from_nose = 0.31353104 m   (component Estes C6-5 engine 18 x 70 (modelled from published size, internals not shown):1, 0.0241000143 kg, not a part)
+  part Altimeter bay envelope 49 x 18 x 14.5 (space reservation, altimeter not chosen):1: mass = 0.00990001269 kg, cg_from_nose = 0.1155 m
+  part Parachute 12 in plastic, folded and rolled (soft part, packed envelope):1: mass = 0.00300005623 kg, cg_from_nose = 0.1645 m
+  part Shock cord coil: 300 mm Kevlar to the fin can plus 450 mm elastic to the nose (soft part):1: mass = 0.00150000162 kg, cg_from_nose = 0.196 m
+  part Recovery wadding, 3 sheets, loosely packed (consumable, envelope):1: mass = 0.000599980046 kg, cg_from_nose = 0.216 m
+Wrote r01.stl (metres, x from the nose tip)
+
+Check against the root component Properties panel (every part and the motor):
+  mass = 0.0779306283 kg, centre of gravity = 0.244357378 m from the nose tip
+No user parameter for (left unchanged): motor_delay, drag_cd, recovery_chute_diameter, recovery_chute_cd, launch_rod_length, launch_site_altitude, launch_ground_temp_c
