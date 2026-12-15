@@ -116,7 +116,6 @@ describe('flights and inputs that must not be published', () => {
   });
   it.each<[string, (d: Design) => void, string]>([
     ['too heavy to leave the rod', (d) => (d.parts[0].mass = 0.6), 'never leaves the 0.9 m rod'],
-    ['unstable', (d) => (d.parts[0].cg_from_nose = 0.33), 'unstable'],
     ['delay the motor is not sold with', (d) => (d.motor.delay = 4.2), 'motor.delay = 4.2'],
     ['negative delay', (d) => (d.motor.delay = -3), 'motor.delay'],
     ['no parts', (d) => (d.parts = []), 'missing input: parts'],
@@ -146,6 +145,18 @@ describe('flights and inputs that must not be published', () => {
     expect(error((d) => Object.assign(d, { boat_tail: null }))).toContain('missing input: boat_tail');
     const o = outcome((d) => (d.boat_tail = { aft_diameter: 0.0204, length: 0.02, start_from_nose: 0.3165 }));
     expect((o as Prediction).x_cp).toBeCloseTo(0.279015, 6); // spelled correctly, the tail is read
+  });
+  it('a margin under 1 calibre at lift-off or at burnout, naming both', () => {
+    expect(error((d) => (d.parts[0].cg_from_nose = 0.262))).toMatch(/margin 0\.206 cal at lift-off and 0\.\d{3} cal at burnout/);
+    // With the motor ahead of the airframe's CG, burning propellant moves the CG back: only burnout is too low.
+    const front = (d: Design) => {
+      d.motor.cg_from_nose = 0.2;
+      d.parts[0].cg_from_nose = 0.2815;
+    };
+    const [liftoff, burnout] = error(front).match(/\d\.\d{3}/g)!.map(Number);
+    expect(liftoff).toBeGreaterThan(1);
+    expect(burnout).toBeLessThan(1);
+    expect(error((d) => (d.parts[0].cg_from_nose = 0.23))).toBe('no error'); // 1.04 cal
   });
   it('landing before the ejection charge', () => {
     const slow = { ...c6, delays: [20] };

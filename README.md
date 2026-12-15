@@ -69,6 +69,6 @@ The equations are in `src/physics/`, each with a comment naming it.
 - Flight is straight up. There is no wind, tilt or weathercocking.
 - The drag coefficient is constant and has to be supplied. Apogee depends heavily on it.
 - The parachute opens instantly, and its area is taken as a flat circle of the given diameter.
-- Rockets with a stability margin of zero or less are rejected, because a straight flight would be wrong for them.
+- Rockets with a stability margin under 1 calibre at lift-off or burnout are rejected, because the straight flight assumed here needs a stable rocket.
 
 These are predictions from a simplified model, not a safety check for a launch.

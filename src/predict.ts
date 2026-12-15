@@ -4,6 +4,9 @@ import { barrowman, type Barrowman } from './physics/barrowman.ts';
 import { cg } from './physics/cg.ts';
 import { simulate } from './physics/flight.ts';
 
+/** MARGIN: the smallest stability margin, in calibres, that is published. One calibre is the usual rule for model rockets. */
+export const MIN_MARGIN = 1.0;
+
 /** What a prediction was computed from, kept with it so a later change to the files can be seen. */
 export interface Inputs {
   design: Design;
@@ -104,9 +107,9 @@ export function predict(design: Design, getMotor: () => Motor): Outcome {
     const motor = getMotor();
     checkInputs(design, motor);
     const flight = simulate(design, motor);
-    if (flight.marginLiftoff <= 0 || flight.marginBurnout <= 0) {
-      const cal = `${flight.marginLiftoff.toFixed(2)} at lift-off, ${flight.marginBurnout.toFixed(2)} at burnout`;
-      throw new InputError(`unstable (margin ${cal}): the straight vertical flight assumed here does not hold`);
+    if (flight.marginLiftoff < MIN_MARGIN || flight.marginBurnout < MIN_MARGIN) {
+      const cal = `${flight.marginLiftoff.toFixed(3)} cal at lift-off and ${flight.marginBurnout.toFixed(3)} cal at burnout`;
+      throw new InputError(`not stable enough: margin ${cal}, and both must be at least ${MIN_MARGIN.toFixed(1)}`);
     }
     return {
       name: design.name,
