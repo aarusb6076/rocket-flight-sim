@@ -34,10 +34,15 @@ describe('MOTION and RK4 rows against the closed form (toy, drag off)', () => {
     expect(r.burnoutTime).toBe(tb);
     expect(r.burnoutVelocity).toBeCloseTo(vb, 6);
   });
-  it('ROD: v at the first step where h >= rod_length', () => {
-    let i = 0;
-    while (hExact(i * 0.001) < 1) i++;
-    expect(r.rodExitVelocity).toBeCloseTo(vExact(i * 0.001), 6);
+  it('ROD: v where h = rod_length', () => {
+    let [lo, hi] = [0, tb]; // bisect the closed form for h(t) = 1 m
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (hExact(mid) < 1) lo = mid;
+      else hi = mid;
+    }
+    // The straight line between steps is off by about (a*dt)^2 / (8*v) = 4e-5 m/s here.
+    expect(r.rodExitVelocity).toBeCloseTo(vExact(hi), 4);
   });
   it('apogee, its time, and the fall back to h = 0', () => {
     // 0.1 %: the toy curve drops from 20 N to 0 inside the first coast step; real .eng curves end at 0 N.
@@ -63,7 +68,9 @@ describe('MOTION and RK4 rows against the closed form (toy, drag off)', () => {
 describe('pad and drag (toy)', () => {
   it('holds h = 0 and v = 0 while thrust < weight', () => {
     // TOY_ENG ramps 0 -> 10 N over 0.1 s; weight is 0.22 kg * g = 2.16 N, reached at t = 0.0216 s.
-    const r = simulate(toyRocket(), parseEng(TOY_ENG), { dragOff: true });
+    const toy = toyRocket();
+    toy.motor.delay = 1; // this small motor lands before the toy rocket's usual 4 s delay
+    const r = simulate(toy, parseEng(TOY_ENG), { dragOff: true });
     expect(r.series.h.slice(0, 3)).toEqual([0, 0, 0]);
     expect(r.series.v.slice(0, 3)).toEqual([0, 0, 0]);
     expect(r.series.h[3]).toBeGreaterThan(0);

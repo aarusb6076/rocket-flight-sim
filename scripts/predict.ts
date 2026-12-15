@@ -1,10 +1,11 @@
 // npm run predict: freeze every result for every design into predictions.json, with the date and git commit.
 import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Published } from '../src/predict.ts';
-import { DESIGNS, predictFile } from './load.ts';
+import { predictAll, ROOT } from './load.ts';
 
-const results = DESIGNS.map(predictFile);
+const results = predictAll();
 const failed = results.filter((r) => 'error' in r);
 if (failed.length > 0) {
   for (const r of failed) console.error(`${r.name}: ${r.error}`);
@@ -12,8 +13,14 @@ if (failed.length > 0) {
   process.exit(1);
 }
 
-// "-dirty" is appended when the working tree has uncommitted changes, so the hash never overstates.
-const commit = execSync('git describe --always --dirty --abbrev=40').toString().trim();
+// The commit must hold everything the predictions came from, so nothing may be uncommitted or untracked.
+const git = (args: string) => execSync(`git ${args}`, { cwd: ROOT }).toString().trim();
+const changed = git('status --porcelain --untracked-files=all -- . ":(exclude)predictions.json"');
+if (changed) {
+  console.error(`predictions.json not written: commit these first.\n${changed}`);
+  process.exit(1);
+}
+const commit = git('rev-parse HEAD');
 const published: Published = { date: new Date().toISOString(), commit, predictions: results as Published['predictions'] };
-writeFileSync('predictions.json', JSON.stringify(published) + '\n');
+writeFileSync(resolve(ROOT, 'predictions.json'), JSON.stringify(published) + '\n');
 console.log(`predictions.json: ${results.map((r) => r.name).join(', ')} at commit ${commit}`);

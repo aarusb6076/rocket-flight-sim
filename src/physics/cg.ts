@@ -9,7 +9,9 @@ export function cg(design: Design, motor: Motor, t: number): { mass: number; x_c
   let moment = motorMass * need(design.motor.cg_from_nose, 'motor.cg_from_nose');
 
   design.parts.forEach((p, i) => {
-    const m = p.measured_mass ?? need(p.mass, `parts[${i}].mass`); // measured_mass replaces mass
+    // measured_mass, when not null, replaces mass
+    const weighed = p.measured_mass !== null && p.measured_mass !== undefined;
+    const m = weighed ? need(p.measured_mass, `parts[${i}].measured_mass`) : need(p.mass, `parts[${i}].mass`);
     mass += m;
     moment += m * need(p.cg_from_nose, `parts[${i}].cg_from_nose`);
   });

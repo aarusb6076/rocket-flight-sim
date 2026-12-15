@@ -1,37 +1,49 @@
-import type { Motor } from './types.ts';
+import { InputError, type Motor } from './types.ts';
 
 /**
  * Reads the first motor of a RASP .eng file.
  * Header: name diameter(mm) length(mm) delays propellant_mass(kg) total_mass(kg) maker
  * Then one "time thrust" pair per line (s, N). Lines starting with ";" are comments.
+ * Any other line is an error, so a typo can never shorten the thrust curve unnoticed.
  */
 export function parseEng(text: string): Motor {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith(';'));
-  const header = lines[0]?.split(/\s+/) ?? [];
-  if (header.length < 7) throw new Error('.eng: header needs name diameter length delays propMass totalMass maker');
+  const lines = text
+    .split(/\r?\n/)
+    .map((l, i) => ({ n: i + 1, fields: l.trim().split(/\s+/) }))
+    .filter(({ fields }) => fields[0] && !fields[0].startsWith(';'));
+  const header = lines[0]?.fields ?? [];
+  if (header.length < 7) throw new InputError('.eng: header needs name diameter length delays propMass totalMass maker');
   const num = (s: string, field: string) => {
     const v = Number(s);
-    if (!Number.isFinite(v)) throw new Error(`.eng header: ${field} "${s}" is not a number`);
+    if (!(Number.isFinite(v) && v > 0)) throw new InputError(`.eng header: ${field} "${s}" is not a positive number`);
     return v;
   };
 
   const points: [number, number][] = [];
-  for (const line of lines.slice(1)) {
-    const [t, f] = line.split(/\s+/).map(Number);
-    if (!Number.isFinite(t) || !Number.isFinite(f)) break; // end of this motor's data
+  for (const { n, fields } of lines.slice(1)) {
+    if (fields.length >= 7 && [1, 2, 4, 5].every((i) => Number.isFinite(Number(fields[i])))) break; // next motor's header
+    const [t, f] = fields.map(Number);
+    const last = points.at(-1)?.[0] ?? -1;
+    if (fields.length !== 2 || !Number.isFinite(t) || !Number.isFinite(f)) {
+      throw new InputError(`.eng line ${n}: "${fields.join(' ')}" is not a time and a thrust`);
+    }
+    if (t < 0 || t <= last) throw new InputError(`.eng line ${n}: time ${t} does not come after the point before it`);
+    if (f < 0) throw new InputError(`.eng line ${n}: thrust ${f} is negative`);
     points.push([t, f]);
   }
-  if (points.length === 0) throw new Error('.eng: no (time, thrust) points');
 
-  return {
+  const motor: Motor = {
     name: header[0],
     diameter: num(header[1], 'diameter') / 1000, // file gives mm
     length: num(header[2], 'length') / 1000, // file gives mm
-    delays: header[3].split('-').map(Number).filter(Number.isFinite), // "P" (plugged) has no delay
+    delays: header[3].split(/[-,]/).map(Number).filter(Number.isFinite), // "P" (plugged) has no delay
     propMass: num(header[4], 'propellant mass'),
     totalMass: num(header[5], 'total mass'),
     points,
   };
+  if (!(impulse(motor) > 0)) throw new InputError('.eng: the thrust curve has no impulse');
+  if (motor.propMass >= motor.totalMass) throw new InputError('.eng header: propellant mass must be less than total mass');
+  return motor;
 }
 
 /** THRUST: linear interpolation of the points; a point (0,0) is implied; zero after the last point. */

@@ -1,6 +1,7 @@
 {
   "name": "rocket-flight-sim",
   "version": "1.0.0",
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build --base=./",

@@ -12,6 +12,7 @@ export interface Marker {
 let stop = () => {};
 let loads = 0;
 
+/** Draws the rocket. Returns the STL's extent along x (m), or undefined if another rocket was picked meanwhile. */
 export async function showRocket(box: HTMLElement, stlUrl: string, markers: Marker[]) {
   stop();
   const load = ++loads;
@@ -57,6 +58,7 @@ export async function showRocket(box: HTMLElement, stlUrl: string, markers: Mark
     renderer.dispose();
     renderer.forceContextLoss();
   };
+  return { min: min.x, max: max.x };
 }
 
 export function clearRocket(box: HTMLElement) {
