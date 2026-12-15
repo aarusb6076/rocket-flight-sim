@@ -39,7 +39,7 @@ The page only shows numbers from `predictions.json`, so run `npm run predict` fi
 
 Design files use **metres, kilograms and seconds**, with ground temperature in °C. Positions are measured from the nose tip towards the tail.
 
-A few fields that need explaining:
+Any key the simulator does not know is an error, so a misspelt field cannot be ignored. A few fields that need explaining:
 
 - `fins.span` runs from the body surface to the fin tip.
 - `fins.sweep` is the distance along the body from the root leading edge to the tip leading edge.

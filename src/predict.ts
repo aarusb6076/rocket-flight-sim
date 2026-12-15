@@ -53,13 +53,45 @@ function checkInputs(design: Design, motor: Motor) {
   }
 }
 
-/** Every section a design file must have, so a missing one is named. */
+// Every key a design file may have. The compiler checks this list against the Design type in both directions.
+const KEYS: { [S in keyof Design]-?: NonNullable<Design[S]> extends string ? true : Record<KeysOf<Design[S]>, true> } = {
+  name: true,
+  nose: { shape: true, length: true, cp_factor: true },
+  body: { diameter: true, length: true },
+  fins: { count: true, root_chord: true, tip_chord: true, span: true, sweep: true, root_le_from_nose: true },
+  boat_tail: { aft_diameter: true, length: true, start_from_nose: true },
+  parts: { name: true, mass: true, cg_from_nose: true, measured_mass: true }, // the keys of each part
+  motor: { file: true, cg_from_nose: true, delay: true },
+  drag: { cd: true, cd_source: true },
+  recovery: { chute_diameter: true, chute_cd: true },
+  launch: { rod_length: true, site_altitude: true, ground_temp_c: true },
+};
+type KeysOf<T> = keyof (NonNullable<T> extends (infer Part)[] ? Part : NonNullable<T>);
+
+/** A key the Design type does not define is a typo or a value this code would ignore, so it is an error. */
+function rejectUnknown(value: unknown, allowed: object | true, prefix = '') {
+  if (typeof value !== 'object' || value === null || allowed === true) return;
+  const unknown = Object.keys(value).find((key) => !Object.hasOwn(allowed, key));
+  if (unknown !== undefined) {
+    throw new InputError(`unknown input: ${prefix}${unknown} (expected one of: ${Object.keys(allowed).join(', ')})`);
+  }
+}
+
+/** The shape of the design file: no unknown keys, and every section present, so a missing one is named. */
 export function checkSections(design: Design) {
+  rejectUnknown(design, KEYS);
+  for (const key of Object.keys(KEYS) as (keyof Design)[]) {
+    if (key !== 'parts') rejectUnknown(design[key], KEYS[key], `${key}.`);
+  }
   if (!design.name) throw new InputError('missing input: name');
+  if ('boat_tail' in design && (typeof design.boat_tail !== 'object' || design.boat_tail === null)) {
+    throw new InputError('missing input: boat_tail (leave the key out for a rocket with no boat-tail)');
+  }
   for (const key of ['nose', 'body', 'fins', 'motor', 'drag', 'recovery', 'launch'] as const) {
     if (typeof design[key] !== 'object' || design[key] === null) throw new InputError(`missing input: ${key}`);
   }
   if (!Array.isArray(design.parts)) throw new InputError('missing input: parts');
+  design.parts.forEach((p, i) => rejectUnknown(p, KEYS.parts, `parts[${i}].`));
 }
 
 /**

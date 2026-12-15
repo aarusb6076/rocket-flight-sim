@@ -133,6 +133,20 @@ describe('flights and inputs that must not be published', () => {
     ['motor wider than the body', (d) => (d.body.diameter = 0.015), 'wider'],
     ['boat-tail with a missing value', (d) => (d.boat_tail = { aft_diameter: null, length: 0.02, start_from_nose: 0.3 }), 'boat_tail.aft_diameter'],
   ])('%s', (_name, edit, message) => expect(error(edit)).toContain(message));
+  it('any key the Design type does not define, at the top level and in every section', () => {
+    const add = (target: object, key: string) => Object.assign(target, { [key]: 1 });
+    const tail = { aft_diameter: 0.0204, length: 0.02, start_from_nose: 0.3165 };
+    expect(error((d) => Object.assign(d, { boattail: tail }))).toContain('unknown input: boattail ');
+    for (const s of ['nose', 'body', 'fins', 'motor', 'drag', 'recovery', 'launch'] as const) {
+      expect(error((d) => add(d[s], 'typo'))).toContain(`unknown input: ${s}.typo `);
+    }
+    expect(error((d) => add((d.boat_tail = tail), 'd_aft'))).toContain('unknown input: boat_tail.d_aft ');
+    expect(error((d) => add(d.parts[0], 'weight'))).toContain('unknown input: parts[0].weight ');
+    expect(error((d) => add(d, 'toString'))).toContain('unknown input: toString ');
+    expect(error((d) => Object.assign(d, { boat_tail: null }))).toContain('missing input: boat_tail');
+    const o = outcome((d) => (d.boat_tail = { aft_diameter: 0.0204, length: 0.02, start_from_nose: 0.3165 }));
+    expect((o as Prediction).x_cp).toBeCloseTo(0.279015, 6); // spelled correctly, the tail is read
+  });
   it('landing before the ejection charge', () => {
     const slow = { ...c6, delays: [20] };
     expect(error((d) => (d.motor.delay = 20), slow)).toContain('before the ejection charge');
