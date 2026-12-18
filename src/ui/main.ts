@@ -53,7 +53,7 @@ const ROWS: (Row | string)[] = [
   [
     'Motor',
     (p) => `${p.motor.name}, ${p.motor.delays.length ? `${p.design.motor.delay} s delay` : 'no delay'}`,
-    (p) => `${impulse(p.motor).toFixed(2)} N s, ${(loadedMotorMass(p.design, p.motor) * 1000).toFixed(1)} g loaded${p.design.motor.measured_mass ? ' (weighed)' : ''}, from ${p.design.motor.file}`,
+    (p) => `${impulse(p.motor).toFixed(2)} N s, ${(loadedMotorMass(p.design, p.motor) * 1000).toFixed(1)} g loaded${p.design.motor.measured_mass ? ' (set in the design file)' : ''}, from ${p.design.motor.file}`,
   ],
   ['Centre of gravity, lift-off', (p) => mm(p.x_cg_liftoff)],
   ['Centre of gravity, burnout', (p) => mm(p.x_cg_burnout)],

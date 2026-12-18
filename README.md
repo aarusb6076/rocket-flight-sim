@@ -14,6 +14,8 @@ All ten rockets, R01 to R10, are loaded from the v3 CAD package and give predict
 | Speed at ejection (m/s) | 9.67 | 9.35 | 9.35 | 11.72 | 7.29 | 9.70 | 7.70 | 7.69 | 10.56 | 11.99 |
 | Landing speed (m/s) | 4.26 | 4.23 | 4.28 | 4.15 | 4.44 | 4.26 | 4.38 | 4.34 | 4.30 | 4.16 |
 
+The 3D models, `designs/r01.stl` to `r10.stl`, come from the same package, in metres. Pieces under 10 mm, such as chips on the boards, are left out.
+
 ### Where the inputs come from
 
 | Input | Value | Source |
