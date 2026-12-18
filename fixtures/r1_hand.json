@@ -1,0 +1,15 @@
+{
+  "note": "Calculated by calculations/r01_check.py, separately from the simulator. Not worked by hand.",
+  "cg_liftoff": 0.246524,
+  "cg_burnout": 0.233982,
+  "cn_fins": 18.498552,
+  "x_fins": 0.317333,
+  "x_cp": 0.289526,
+  "margin_liftoff": 1.73397,
+  "margin_burnout": 2.239696,
+  "total_impulse": 8.817238,
+  "rho_ground": 1.225012,
+  "burnout_velocity_no_drag": 105.104705,
+  "apogee_no_drag": 666.610014,
+  "descent_speed": 4.264701
+}

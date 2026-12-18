@@ -101,5 +101,5 @@ describe('T6 checkpoint: R01 against fixtures/r1_hand.json', () => {
     const m = r1Motor();
     const coarse = simulate(r1, m).apogee;
     expect(Math.abs(simulate(r1, m, { dt: 0.0005 }).apogee - coarse) / coarse).toBeLessThan(1e-3);
-  });
+  }, 30_000); // two whole flights of a 13-part rocket take about 7 s
 });

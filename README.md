@@ -4,13 +4,31 @@ A browser-based simulator for single-stage model rockets, written in TypeScript.
 
 ## Status
 
-The simulator works, but the real rocket data is not in yet. `designs/` holds ten templates, R01 to R10, with every value `null`, and `motors/` has no motor file. Until they are filled in:
+All ten rockets, R01 to R10, are loaded from the v3 CAD package and give predictions. Nothing has been built, weighed or flown yet, so every number is a calculation.
 
-- the page shows no predictions
-- `npm run compare` and `npm run predict` stop and name the first missing input
-- 13 of the 93 tests fail, because they compare rocket R01 with hand calculations that are not written yet
+| | R01 | R02 | R03 | R04 | R05 | R06 | R07 | R08 | R09 | R10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Margin at lift-off (cal) | 1.73 | 1.68 | 1.77 | 1.59 | 1.65 | 1.89 | 1.85 | 2.64 | 1.36 | 1.52 |
+| Margin at burnout (cal) | 2.24 | 2.18 | 2.28 | 2.15 | 2.10 | 2.39 | 2.31 | 3.33 | 1.91 | 2.22 |
+| Apogee (m) | 305.3 | 305.7 | 302.2 | 325.8 | 279.9 | 305.5 | 286.1 | 288.5 | 308.1 | 326.7 |
+| Speed at ejection (m/s) | 9.67 | 9.35 | 9.35 | 11.72 | 7.29 | 9.70 | 7.70 | 7.69 | 10.56 | 11.99 |
+| Landing speed (m/s) | 4.26 | 4.23 | 4.28 | 4.15 | 4.44 | 4.26 | 4.38 | 4.34 | 4.30 | 4.16 |
 
-The other 80 tests pass. They include a full Estes C6 flight that agrees with a separately written solver to within 0.01% on apogee.
+### Where the inputs come from
+
+| Input | Value | Source |
+|---|---|---|
+| Dimensions, part masses, balance points | in each file | v3 CAD package, 15 Dec 2026. Masses are calculated or estimated, not weighed |
+| Thrust curve | `motors/Estes_C6.eng` | [ThrustCurve.org](https://www.thrustcurve.org/motors/Estes/C6/), certification file, 8.82 N s |
+| Loaded motor mass | 24.1 g | [Estes](https://estesrockets.com/products/c6-5-engines). The thrust file says 23.1 g |
+| Drag coefficient | 0.565 to 0.680 | Calculated by `calculations/drag.py` |
+| Parachute drag coefficient | 0.8 | [OpenRocket's default](https://github.com/openrocket/openrocket/blob/master/core/src/main/java/info/openrocket/core/rocketcomponent/Parachute.java) |
+| Launch rod | 0.8 m | Estes 1/8 in two-piece rod |
+| Launch site | sea level, 15 °C | **Assumed**, the standard atmosphere. Replace with the real site and day |
+
+`calculations/r01_check.py` works out R01's balance, stability, motor impulse, no-drag flight and landing speed without the simulator's code, and writes `fixtures/r1_hand.json`. The tests compare the simulator with it. These values were calculated by a program, not by hand.
+
+To update the drag and the R01 check after changing a design, run `python calculations/drag.py`, then `python calculations/r01_check.py`.
 
 ## Run it
 
@@ -45,9 +63,9 @@ Any key the simulator does not know is an error, so a misspelt field cannot be i
 - `fins.sweep` is the distance along the body from the root leading edge to the tip leading edge.
 - `parts` leaves out the motor. `measured_mass`, when filled in, replaces `mass`.
 - `motor.expected_impulse` is the motor's published total impulse in N s. The `.eng` file must agree with it to within 1%.
-- `motor.measured_mass` is optional: the weighed mass of the loaded motor, which replaces the mass in the `.eng` file.
+- `motor.measured_mass` is optional: the mass of the loaded motor, weighed or else the maker's figure, which replaces the mass in the `.eng` file.
 - `drag.cd_source` says where the drag coefficient came from. It is required.
-- `nose.cp_factor` is optional and replaces the standard factor for the nose shape.
+- `nose.cp_factor` replaces the standard factor for the nose shape. It is optional for `ogive` and `cone`, and required for `ellipse`.
 - `boat_tail` is optional. If the rocket has one, add it, or its stability will be overstated:
 
 ```json

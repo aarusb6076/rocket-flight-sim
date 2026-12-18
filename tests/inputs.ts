@@ -1,4 +1,4 @@
-// Test inputs: R01, the student's hand-calculated answers, and a toy motor.
+// Test inputs: R01, its separately calculated answers, and a toy motor.
 import { existsSync, readFileSync } from 'node:fs';
 import { need, type Design } from '../src/physics/types.ts';
 import { loadDesign, loadMotor } from '../scripts/load.ts';
@@ -8,9 +8,9 @@ export const r1Motor = () => loadMotor(r1);
 
 const FIXTURE = 'fixtures/r1_hand.json';
 
-/** A value from fixtures/r1_hand.json. The student writes that file by hand; it is never generated. */
+/** A value from fixtures/r1_hand.json. calculations/r01_check.py writes it without using the simulator's code. */
 export function fixture(key: string): number {
-  if (!existsSync(FIXTURE)) throw new Error(`${FIXTURE} is missing: the student writes it by hand`);
+  if (!existsSync(FIXTURE)) throw new Error(`${FIXTURE} is missing: run python calculations/r01_check.py`);
   return need(JSON.parse(readFileSync(FIXTURE, 'utf8'))[key], `${FIXTURE} ${key}`);
 }
 
@@ -27,6 +27,7 @@ export function toyRocket(): Design {
   d.parts = [{ name: 'airframe', mass: 0.2, cg_from_nose: 0.25, measured_mass: null }];
   d.motor.cg_from_nose = 0.45;
   d.motor.delay = 4;
+  d.motor.measured_mass = null;
   d.drag = { cd: 0.5, cd_source: 'toy' };
   d.recovery = { chute_diameter: 0.3, chute_cd: 0.8 };
   d.launch = { rod_length: 1, site_altitude: 0, ground_temp_c: 15 };

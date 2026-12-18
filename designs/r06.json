@@ -1,20 +1,120 @@
 {
   "name": "R06",
-  "nose": { "shape": null, "length": null },
-  "body": { "diameter": null, "length": null },
+  "nose": {
+    "shape": "ogive",
+    "length": 0.07,
+    "cp_factor": 0.4619
+  },
+  "body": {
+    "diameter": 0.0248,
+    "length": 0.29
+  },
   "fins": {
-    "count": null,
-    "root_chord": null,
-    "tip_chord": null,
-    "span": null,
-    "sweep": null,
-    "root_le_from_nose": null
+    "count": 3,
+    "root_chord": 0.05,
+    "tip_chord": 0.025,
+    "span": 0.045,
+    "sweep": 0.04,
+    "root_le_from_nose": 0.2965
   },
   "parts": [
-    { "name": null, "mass": null, "cg_from_nose": null, "measured_mass": null }
+    {
+      "name": "Nose cone",
+      "mass": 0.006069,
+      "cg_from_nose": 0.05985,
+      "measured_mass": null
+    },
+    {
+      "name": "Nose plug",
+      "mass": 0.003382,
+      "cg_from_nose": 0.08998,
+      "measured_mass": null
+    },
+    {
+      "name": "Body tube",
+      "mass": 0.006009,
+      "cg_from_nose": 0.18175,
+      "measured_mass": null
+    },
+    {
+      "name": "Fin can",
+      "mass": 0.023255,
+      "cg_from_nose": 0.32433,
+      "measured_mass": null
+    },
+    {
+      "name": "Motor retainer",
+      "mass": 0.00172,
+      "cg_from_nose": 0.35565,
+      "measured_mass": null
+    },
+    {
+      "name": "Launch lug",
+      "mass": 0.000446,
+      "cg_from_nose": 0.216,
+      "measured_mass": null
+    },
+    {
+      "name": "Seeed XIAO RP2040 board (Seeed STEP file)",
+      "mass": 0.002,
+      "cg_from_nose": 0.08387,
+      "measured_mass": null
+    },
+    {
+      "name": "BMP280 pressure sensor board, GY-BMP280 type 15 x 11.5 (board modelled from the seller size, sensor package from the KiCad library)",
+      "mass": 0.001,
+      "cg_from_nose": 0.06026,
+      "measured_mass": null
+    },
+    {
+      "name": "LiPo cell 3.7 V 100 mAh, 401230 size (Adafruit 1570 STEP file, 31 x 11.5 x 3.8)",
+      "mass": 0.003,
+      "cg_from_nose": 0.079,
+      "measured_mass": null
+    },
+    {
+      "name": "Cable tie 2.5 mm round the cell and sled (mass includes hook-up wire and foam tape)",
+      "mass": 0.001,
+      "cg_from_nose": 0.0695,
+      "measured_mass": null
+    },
+    {
+      "name": "Parachute 12 in (30 cm), thin plastic, 6 lines, folded and rolled (soft part, packed envelope)",
+      "mass": 0.003,
+      "cg_from_nose": 0.1275,
+      "measured_mass": null
+    },
+    {
+      "name": "Shock cord coil: 300 mm Kevlar to the fin can plus 450 mm elastic to the nose plug (soft part)",
+      "mass": 0.0015,
+      "cg_from_nose": 0.159,
+      "measured_mass": null
+    },
+    {
+      "name": "Recovery wadding, 3 sheets, loosely packed (consumable, envelope)",
+      "mass": 0.0006,
+      "cg_from_nose": 0.179,
+      "measured_mass": null
+    }
   ],
-  "motor": { "file": null, "cg_from_nose": null, "delay": null, "expected_impulse": null, "measured_mass": null },
-  "drag": { "cd": null, "cd_source": null },
-  "recovery": { "chute_diameter": null, "chute_cd": null },
-  "launch": { "rod_length": null, "site_altitude": null, "ground_temp_c": null }
+  "motor": {
+    "file": "motors/Estes_C6.eng",
+    "cg_from_nose": 0.3235,
+    "delay": 5,
+    "expected_impulse": 8.82,
+    "measured_mass": 0.0241
+  },
+  "drag": {
+    "cd": 0.621,
+    "cd_source": "Estimate, not a measurement: calculations/drag.py, OpenRocket technical documentation section 3.4, 60 micrometre painted surface"
+  },
+  "recovery": {
+    "chute_diameter": 0.3048,
+    "chute_cd": 0.8
+  },
+  "launch": {
+    "rod_length": 0.8,
+    "site_altitude": 0,
+    "ground_temp_c": 15
+  }
 }

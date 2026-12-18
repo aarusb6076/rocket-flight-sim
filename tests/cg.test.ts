@@ -8,6 +8,7 @@ describe('CG and MASS rows (toy numbers)', () => {
   const toy = structuredClone(r1);
   toy.parts = [{ name: 'p', mass: 0.1, cg_from_nose: 0.2, measured_mass: null }];
   toy.motor.cg_from_nose = 0.5;
+  toy.motor.measured_mass = null;
 
   it('lift-off: full motor', () => {
     const r = cg(toy, motor, 0);

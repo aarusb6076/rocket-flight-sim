@@ -5,7 +5,7 @@ export type Num = number | null;
 
 export interface Design {
   name: string;
-  nose: { shape?: 'ogive' | 'cone' | null; length: Num; cp_factor?: Num }; // cp_factor, when given, replaces the shape's factor
+  nose: { shape?: 'ogive' | 'cone' | 'ellipse' | null; length: Num; cp_factor?: Num }; // cp_factor, when given, replaces the shape's factor; 'ellipse' needs one
   body: { diameter: Num; length: Num };
   fins: {
     count: Num;
@@ -23,7 +23,7 @@ export interface Design {
     cg_from_nose: Num;
     delay: Num;
     expected_impulse: Num; // N s, from the motor's published data; checked against the .eng file
-    measured_mass?: Num; // weighed, loaded; when not null it replaces the .eng header's total mass
+    measured_mass?: Num; // loaded, weighed or else the maker's figure; when not null it replaces the .eng header's total mass
   };
   drag: { cd: Num; cd_source: string | null };
   recovery: { chute_diameter: Num; chute_cd: Num };
